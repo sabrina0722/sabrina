@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx vercel *)",
+      "Bash(mv e:/vibecoding/sabrina/sabrina-memory.html e:/vibecoding/sabrina/index.html)",
+      "Bash(npx wrangler *)",
+      "Bash(powershell Compress-Archive -Path * -DestinationPath sabrina-deploy.zip -Force)",
+      "Bash(zip -r sabrina-deploy.zip . -x \"*.zip\" \"node_modules/*\" \".vercel/*\")",
+      "Bash(npx -y archiver-cli --output sabrina-deploy.zip .)",
+      "Bash(tar -cvf sabrina-deploy.tar .)"
+    ],
+    "additionalDirectories": [
+      "e:\\vibecoding\\sabrina"
+    ]
+  }
+}

@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <!-- PWA / 添加到桌面 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sabrina陪伴馆">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#fff5f5">
+  <!-- 图标：把 icon.png（180×180）放到和这个 HTML 同一个文件夹里 -->
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <title>Sabrina陪伴记事馆</title>
+
+  <!-- Tailwind CSS v3 CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', '"Noto Sans SC"', 'sans-serif'],
+            artistic: ['"Georgia"', '"Times New Roman"', 'serif'],
+          },
+          colors: {
+            cream: { 50:'#fffbf7', 100:'#fff5f0', 200:'#ffe8dc', 300:'#ffd4c4', 400:'#ffb8a0', 500:'#ff9a80' },
+            night: { 50:'#f0edf5', 100:'#d8d0e8', 200:'#b8a9d4', 300:'#8e7cc3', 400:'#6c5aa7', 500:'#4a3f7a', 600:'#2d2552', 700:'#1a1535', 800:'#110f24', 900:'#0a0818' },
+            pink:  { 400:'#f472b6', 500:'#ec4899', 600:'#db2777' },
+            rose:  { 400:'#fb7185', 500:'#f43f5e' },
+          },
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* ========== CSS 自定义属性：奶油日间 / 暗调磨砂暗夜 ========== */
+    :root {
+      --bg-primary: #fffbf7;
+      --bg-secondary: #fff5f0;
+      --bg-card: rgba(255,255,255,0.85);
+      --bg-card-hover: rgba(255,255,255,0.95);
+      --text-primary: #2d1f1a;
+      --text-secondary: #6b5b55;
+      --text-muted: #9c8b85;
+      --border-color: rgba(180,140,130,0.25);
+      --border-glow: rgba(236,72,153,0.15);
+      --shadow-sm: 0 1px 3px rgba(100,60,50,0.06);
+      --shadow-md: 0 4px 16px rgba(100,60,50,0.08);
+      --shadow-lg: 0 8px 32px rgba(100,60,50,0.10);
+      --shadow-glow: 0 0 20px rgba(236,72,153,0.10);
+      --accent: #ec4899;
+      --accent-light: #fce7f3;
+      --accent-gradient: linear-gradient(135deg, #f9a8d4, #ec4899, #db2777);
+      --card-backdrop: blur(12px);
+      --input-bg: #fff;
+      --overlay-bg: rgba(0,0,0,0.5);
+      --badge-bg: #fce7f3;
+      --badge-text: #be185d;
+      --particle-color: rgba(236,72,153,0.25);
+      --divider-color: rgba(180,140,130,0.15);
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    html[data-theme="dark"] {
+      --bg-primary: #0a0818;
+      --bg-secondary: #110f24;
+      --bg-card: rgba(26,21,53,0.75);
+      --bg-card-hover: rgba(30,25,60,0.85);
+      --text-primary: #e8e0f0;
+      --text-secondary: #b8a9d4;
+      --text-muted: #8e7cc3;
+      --border-color: rgba(140,120,200,0.20);
+      --border-glow: rgba(180,140,230,0.20);
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+      --shadow-glow: 0 0 24px rgba(180,140,230,0.12);
+      --accent: #c084fc;
+      --accent-light: #2d1b4e;
+      --accent-gradient: linear-gradient(135deg, #c084fc, #a855f7, #7c3aed);
+      --card-backdrop: blur(20px);
+      --input-bg: #1a1535;
+      --overlay-bg: rgba(0,0,0,0.7);
+      --badge-bg: #2d1b4e;
+      --badge-text: #c084fc;
+      --particle-color: rgba(192,132,252,0.18);
+      --divider-color: rgba(140,120,200,0.12);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+    }
+
+    /* ========== 全局样式 ========== */
+    * { -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.5s ease, color 0.5s ease;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+      min-height: 100dvh;
+    }
+
+    /* ========== 粒子画布 ========== */
+    #particleCanvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ========== 主容器 ========== */
+    .main-container {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 14px 100px;
+    }
+
+    /* ========== 卡片通用样式 ========== */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: var(--card-backdrop);
+      -webkit-backdrop-filter: var(--card-backdrop);
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-md);
+      transition: all 0.3s ease;
+    }
+    html[data-theme="dark"] .card {
+      box-shadow: var(--shadow-md), var(--shadow-glow);
+    }
+    .card:active { transform: scale(0.985); }
+
+    /* ========== 按钮通用 ========== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 6px; padding: 10px 20px; border-radius: 50px;
+      font-size: 0.9rem; font-weight: 600;
+      transition: all 0.25s ease;
+      cursor: pointer; border: none;
+      min-height: 44px; min-width: 44px;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none; -webkit-user-select: none;
+    }
+    .btn:active { transform: scale(0.95); }
+    .btn-primary {
+      background: var(--accent-gradient);
+      color: #fff; box-shadow: 0 4px 15px rgba(236,72,153,0.3);
+    }
+    .btn-secondary {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+    .btn-sm { padding: 6px 14px; font-size: 0.8rem; min-height: 36px; border-radius: 12px; }
+    .btn-xs { padding: 3px 10px; font-size: 0.72rem; min-height: 28px; border-radius: 8px; }
+
+    /* ========== 输入框通用 ========== */
+    .input-field {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--input-bg); color: var(--text-primary);
+      font-size: 0.9rem; outline: none;
+      transition: all 0.25s ease;
+      -webkit-appearance: none;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--border-glow);
+    }
+    select.input-field {
+      appearance: none; -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%239c8b85'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    /* ========== 主题切换按钮 ========== */
+    .theme-toggle {
+      position: fixed; top: 16px; right: 16px; z-index: 100;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--bg-card); backdrop-filter: var(--card-backdrop);
+      -webkit-backdrop-filter: var(--card-backdrop);
+      border: 1px solid var(--border-color);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; transition: all 0.3s ease;
+      box-shadow: var(--shadow-md);
+    }
+    .theme-toggle:active { transform: scale(0.9) rotate(30deg); }
+
+    /* ========== 入坑计时卡片 ========== */
+    .timer-card {
+      background: var(--accent-gradient);
+      color: #fff; text-align: center;
+      border-radius: 24px; padding: 24px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 40px rgba(236,72,153,0.25);
+      position: relative; overflow: hidden;
+    }
+    html[data-theme="dark"] .timer-card {
+      box-shadow: 0 8px 40px rgba(168,85,247,0.3);
+    }
+    .timer-card::before {
+      content: ''; position: absolute; top: -50%; left: -50%;
+      width: 200%; height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: timerShine 3s ease-in-out infinite;
+    }
+    @keyframes timerShine {
+      0%,100% { transform: translate(-10%, -10%); }
+      50% { transform: translate(10%, 10%); }
+    }
+    .timer-number {
+      font-family: 'Georgia', 'Times New Roman', serif;
+      font-size: clamp(3rem, 10vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      position: relative; z-index: 1;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+    .timer-pulse {
+      animation: timerPulse 2s ease-in-out infinite;
+    }
+    @keyframes timerPulse {
+      0%,100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.92; }
+    }
+    .timer-milestone {
+      animation: milestoneFlash 0.6s ease-out 3;
+    }
+    @keyframes milestoneFlash {
+      0%,100% { filter: brightness(1); }
+      50% { filter: brightness(2); box-shadow: 0 0 60px rgba(255,255,255,0.8); }
+    }
+    .timer-label {
+      position: relative; z-index: 1;
+      font-size: 0.95rem; letter-spacing: 3px;
+      opacity: 0.9;
+    }
+
+    /* ========== 分区标题 ========== */
+    .section-title {
+      font-size: 1.15rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+      margin-bottom: 14px; padding-left: 4px;
+      color: var(--text-primary);
+    }
+    .section-title .icon { font-size: 1.3rem; }
+
+    /* ========== 待办事项 ========== */
+    .todo-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px; border-radius: 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      margin-bottom: 8px; transition: all 0.3s ease;
+      animation: fadeInUp 0.4s ease both;
+    }
+    .todo-item.completed .todo-text { text-decoration: line-through; opacity: 0.5; }
+    .todo-checkbox {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--accent); cursor: pointer;
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s; font-size: 12px; color: transparent;
+    }
+    .todo-item.completed .todo-checkbox {
+      background: var(--accent); color: #fff;
+    }
+
+    /* ========== 徽章 ========== */
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 50px;
+      font-size: 0.7rem; font-weight: 600;
+      background: var(--badge-bg); color: var(--badge-text);
+    }
+
+    /* ========== 模态框 ========== */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--overlay-bg);
+      z-index: 200; display: flex; align-items: flex-end; justify-content: center;
+      animation: fadeIn 0.25s ease;
+    }
+    .modal-sheet {
+      background: var(--bg-primary);
+      width: 100%; max-width: 480px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 16px 32px;
+      max-height: 85vh; overflow-y: auto;
+      animation: slideUp 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ========== 轮播海报 ========== */
+    .carousel-track {
+      display: flex; transition: transform 0.5s ease;
+    }
+    .carousel-slide {
+      min-width: 100%; aspect-ratio: 3/4;
+      object-fit: cover; border-radius: 12px;
+      background: var(--bg-secondary);
+    }
+
+    /* ========== 时间轴 ========== */
+    .timeline-item {
+      display: flex; gap: 14px; padding: 14px 0;
+      border-left: 2px solid var(--border-color);
+      padding-left: 18px; position: relative;
+      margin-left: 8px;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute;
+      left: -6px; top: 18px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* ========== 黑胶播放器 ========== */
+    .vinyl-disc {
+      width: 140px; height: 140px; border-radius: 50%;
+      background: conic-gradient(from 0deg,
+        #1a1a2e 0deg 15deg, #2d2d44 15deg 30deg,
+        #1a1a2e 30deg 45deg, #2d2d44 45deg 60deg,
+        #1a1a2e 60deg 75deg, #2d2d44 75deg 90deg,
+        #1a1a2e 90deg 105deg, #2d2d44 105deg 120deg,
+        #1a1a2e 120deg 135deg, #2d2d44 135deg 150deg,
+        #1a1a2e 150deg 165deg, #2d2d44 165deg 180deg,
+        #1a1a2e 180deg 195deg, #2d2d44 195deg 210deg,
+        #1a1a2e 210deg 225deg, #2d2d44 225deg 240deg,
+        #1a1a2e 240deg 255deg, #2d2d44 255deg 270deg,
+        #1a1a2e 270deg 285deg, #2d2d44 285deg 300deg,
+        #1a1a2e 300deg 315deg, #2d2d44 315deg 330deg,
+        #1a1a2e 330deg 345deg, #2d2d44 345deg 360deg
+      );
+      position: relative; flex-shrink: 0;
+      margin: 0 auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3), inset 0 0 0 30px #111, inset 0 0 0 33px #222;
+    }
+    .vinyl-disc::after {
+      content: '💿'; position: absolute;
+      top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 2.5rem; z-index: 1;
+    }
+    .vinyl-disc.spinning { animation: vinylSpin 3s linear infinite; }
+    @keyframes vinylSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* ========== 爱心彩蛋按钮 ========== */
+    .easter-egg-btn {
+      position: fixed; bottom: 24px; right: 24px; z-index: 150;
+      width: 52px; height: 52px; border-radius: 50%;
+      background: var(--accent-gradient);
+      border: none; cursor: pointer;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 20px rgba(236,72,153,0.35);
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.3s ease;
+      animation: floatBounce 3s ease-in-out infinite;
+    }
+    @keyframes floatBounce {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .easter-egg-btn:active { transform: scale(1.2); animation: none; }
+
+    /* ========== Toast ========== */
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 300; padding: 12px 24px; border-radius: 50px;
+      background: var(--text-primary); color: var(--bg-primary);
+      font-size: 0.85rem; font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+      animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    @keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+    /* ========== 满屏提示灯 ========== */
+    .screen-flash {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: radial-gradient(circle, rgba(255,255,255,0.6), transparent);
+      z-index: 250; pointer-events: none;
+      animation: flashOnce 1s ease-out forwards;
+    }
+    @keyframes flashOnce { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    /* ========== 滚动渐入动画 ========== */
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ========== 自定义滚动条 ========== */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+    /* ========== 响应式微调 ========== */
+    @media (max-width: 360px) {
+      .timer-number { font-size: 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== 爱心粒子画布（低密度，不遮挡控件） ========== -->
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- ========== 主题切换按钮 ========== -->
+  <button class="theme-toggle" id="themeToggle" aria-label="切换主题" title="切换日间/暗夜主题">🌙</button>
+
+  <!-- ========== 主内容容器 ========== -->
+  <div class="main-container" id="mainContainer">
+
+    <!-- ==================== 顶部仪式区 ==================== -->
+    <div class="reveal" style="text-align:center; margin-bottom:8px;">
+      <!-- 公历日期 + 星期 + 时分 -->
+      <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:2px;" id="dateDisplay">—</div>
+      <div style="font-size:1.8rem; font-weight:300; letter-spacing:2px; color:var(--text-primary);" id="timeDisplay">--:--</div>
+    </div>
+
+    <!-- Sabrina入坑计时卡片（页面C位，背景用照片轮播） -->
+    <div class="reveal" style="margin-bottom:20px;">
+      <div class="timer-card" id="timerCard">
+        <!-- 背景照片轮播层 -->
+        <div id="timerBg" style="position:absolute; inset:0; z-index:0; overflow:hidden; border-radius:24px;">
+          <img id="timerBgImg" src="" alt="" style="width:100%; height:100%; object-fit:cover; opacity:0.35; transition:opacity 1s ease;">
+        </div>
+        <!-- 内容层 -->
+        <div style="position:relative;z-index:1;">
+          <div class="timer-label">💖 喜欢 Sabrina 已经</div>
+          <div style="position:relative;">
+            <span class="timer-number timer-pulse" id="loveDays">—</span>
+          </div>
+          <div class="timer-label">天</div>
+          <div style="font-size:0.75rem; opacity:0.75; margin-top:6px;" id="startDateLabel">自 — 起</div>
+          <!-- 设置按钮 -->
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.25); color:#fff; margin-top:10px;"
+            id="setStartDateBtn">📅 设置入坑日期</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 中部日常工具区 ==================== -->
+
+    <!-- 1. 待办事项 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">✅</span>待办事项</div>
+        <!-- 通知权限引导 -->
+        <div id="notificationGuide" style="display:none; font-size:0.75rem; color:var(--text-muted); padding:6px 10px; border-radius:8px; background:var(--bg-secondary); margin-bottom:10px; text-align:center;">
+          💡 <span style="text-decoration:underline; cursor:pointer;" id="enableNotification">点此开启系统通知</span>，获得准时提醒
+        </div>
+        <!-- 添加表单 -->
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <input type="text" class="input-field" id="todoInput" placeholder="输入待办内容…" maxlength="100">
+          <div style="display:flex; gap:8px;">
+            <select class="input-field" id="todoCategory" style="flex:1;">
+              <option value="学习">📚 学习</option>
+              <option value="生活">🏠 生活</option>
+              <option value="Sabrina相关">💖 Sabrina相关</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="date" class="input-field" id="todoDate" style="flex:1; padding:11px 8px;">
+            <input type="time" class="input-field" id="todoTime" style="flex:1; padding:11px 8px;">
+          </div>
+          <button class="btn btn-primary" id="addTodoBtn">➕ 添加待办</button>
+        </div>
+        <!-- 筛选标签 -->
+        <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <button class="btn btn-xs btn-secondary filter-btn active" data-filter="all">全部</button>
+          <button class="btn btn-xs btn-secondary filter-btn" data-filter="active">未完成</button>
+          <button class="btn btn-xs btn-secondary filter-btn" data-filter="done">已完成</button>
+        </div>
+        <!-- 过期待办汇总（页面打开时展示） -->
+        <div id="overdueContainer" style="display:none; margin-bottom:10px;"></div>
+        <!-- 待办列表 -->
+        <div id="todoList" style="max-height:300px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 2. 纪念日倒计时 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">⏳</span>纪念日倒计时</div>
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <input type="text" class="input-field" id="cdName" placeholder="纪念日名称" style="flex:2; min-width:120px;">
+          <input type="date" class="input-field" id="cdDate" style="flex:1; min-width:130px;">
+        </div>
+        <input type="text" class="input-field" id="cdNote" placeholder="备注（可选）" style="margin-bottom:8px;">
+        <button class="btn btn-primary" id="addCdBtn" style="width:100%;">➕ 添加纪念日</button>
+        <div id="countdownList" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+    <!-- 3. 分类备忘录 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">📝</span>分类备忘录</div>
+        <!-- 搜索 -->
+        <div style="position:relative; margin-bottom:10px;">
+          <input type="text" class="input-field" id="memoSearch" placeholder="🔍 搜索备忘录…" style="padding-left:34px;">
+        </div>
+        <!-- 添加表单 -->
+        <select class="input-field" id="memoCategory" style="margin-bottom:6px;">
+          <option value="日常随笔">🖊️ 日常随笔</option>
+          <option value="Sabrina追星手记">💖 Sabrina追星手记</option>
+        </select>
+        <input type="text" class="input-field" id="memoTitle" placeholder="标题" style="margin-bottom:6px;">
+        <div style="display:flex; gap:8px; margin-bottom:6px;">
+          <input type="date" class="input-field" id="memoDate" style="flex:1;">
+          <input type="time" class="input-field" id="memoTime" style="flex:1;">
+        </div>
+        <textarea class="input-field" id="memoContent" placeholder="写下你的想法…" rows="3" style="resize:vertical; min-height:70px;"></textarea>
+        <button class="btn btn-primary" id="addMemoBtn" style="width:100%; margin-top:6px;">➕ 保存笔记</button>
+        <div id="memoList" style="margin-top:12px; max-height:350px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- 4. 简易收支记账 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">💰</span>收支记账</div>
+        <!-- 月份导航 + 汇总 -->
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <button class="btn btn-xs btn-secondary" id="prevMonthBtn">◀</button>
+          <span style="font-weight:700; font-size:0.95rem; color:var(--text-primary);" id="financeMonthLabel">本月</span>
+          <button class="btn btn-xs btn-secondary" id="nextMonthBtn">▶</button>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom:14px; text-align:center;" id="financeSummary">
+          <div style="flex:1; padding:10px; border-radius:12px; background:rgba(16,185,129,0.1);">
+            <div style="font-size:0.7rem; color:var(--text-muted);">收入</div>
+            <div style="font-weight:700; color:var(--success);" id="monthIncome">¥0</div>
+          </div>
+          <div style="flex:1; padding:10px; border-radius:12px; background:rgba(239,68,68,0.1);">
+            <div style="font-size:0.7rem; color:var(--text-muted);">支出</div>
+            <div style="font-weight:700; color:var(--error);" id="monthExpense">¥0</div>
+          </div>
+          <div style="flex:1; padding:10px; border-radius:12px; background:var(--bg-secondary);">
+            <div style="font-size:0.7rem; color:var(--text-muted);">结余</div>
+            <div style="font-weight:700; color:var(--text-primary);" id="monthBalance">¥0</div>
+          </div>
+        </div>
+        <!-- 录入表单 -->
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <select class="input-field" id="financeType" style="flex:1;">
+            <option value="income">💰 收入</option>
+            <option value="expense">💸 支出</option>
+          </select>
+          <input type="number" class="input-field" id="financeAmount" placeholder="金额" step="0.01" min="0" style="flex:1.5;">
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <input type="date" class="input-field" id="financeDate" style="flex:1;">
+          <input type="text" class="input-field" id="financeNote" placeholder="用途备注（可选）" style="flex:2;">
+        </div>
+        <button class="btn btn-primary" id="addFinanceBtn" style="width:100%;">➕ 记录</button>
+        <div id="financeList" style="margin-top:10px; max-height:300px; overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部 Sabrina 多媒体珍藏区 ==================== -->
+
+    <!-- 1. 竖版自动轮播海报 -->
+    <div class="reveal">
+      <div class="card" style="padding:12px;">
+        <div class="section-title"><span class="icon">🎬</span>海报轮播</div>
+        <div style="position:relative; overflow:hidden; border-radius:12px;" id="carouselContainer">
+          <div class="carousel-track" id="carouselTrack">
+            <!-- 海报占位，替换为实际图片 -->
+            <!-- 【替换自定义素材】替换下方 src 为本地或在线竖版海报图片 -->
+            <img class="carousel-slide" src="zdf4.jpg" alt="海报1" loading="lazy">
+            <img class="carousel-slide" src="zdf2.jpg" alt="海报2" loading="lazy">
+            <img class="carousel-slide" src="zdf3.jpg" alt="海报3" loading="lazy">
+          </div>
+          <!-- 轮播指示器 -->
+          <div style="display:flex; justify-content:center; gap:6px; padding:8px;" id="carouselDots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 胶片式竖向成长时间轴 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">🎞️</span>成长时间轴</div>
+        <div id="timelineList">
+          <!-- 时间轴条目占位，替换为实际内容 -->
+          <!-- 【替换自定义素材】修改下方图片 src 和文字为你的素材 -->
+          <div class="timeline-item">
+            <div style="flex:1;">
+              <div style="font-size:0.75rem; color:var(--text-muted);">2022年</div>
+              <div style="font-weight:600; margin:4px 0;">初识 Sabrina</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">因为二进制恋爱，一切都变得不一样了 💕</div>
+            </div>
+            <div style="width:60px; height:60px; border-radius:10px; overflow:hidden; flex-shrink:0; background:var(--bg-secondary);">
+              <!-- 【替换自定义素材】替换为本地/在线图片地址 -->
+              <img src="zdf14.jpg" alt="时间轴图" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div style="flex:1;">
+              <div style="font-size:0.75rem; color:var(--text-muted);">2026年</div>
+              <div style="font-weight:600; margin:4px 0;">更多美好回忆</div>
+              <div style="font-size:0.8rem; color:var(--text-secondary);">每一次相遇都是最珍贵的礼物 ✨</div>
+            </div>
+            <div style="width:60px; height:60px; border-radius:10px; overflow:hidden; flex-shrink:0; background:var(--bg-secondary);">
+              <img src="zdf1.jpg" alt="时间轴图" style="width:100%;height:100%;object-fit:cover;" loading="lazy">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 角色磨砂卡片 + 点击弹出台词 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">🎭</span>Sabrina 经典瞬间</div>
+        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;" id="characterCards">
+          <!-- 角色卡片占位 -->
+          <div class="character-card" data-quote="我是周林林 ✨" style="background:var(--bg-secondary); border-radius:16px; padding:14px; text-align:center; cursor:pointer; border:1px solid var(--border-color); transition:all 0.3s;">
+            <div style="width:60px; height:60px; border-radius:50%; margin:0 auto 8px; background:linear-gradient(135deg,#fce7f3,#f9a8d4); display:flex; align-items:center; justify-content:center; font-size:1.8rem;">🌟</div>
+            <div style="font-weight:600; font-size:0.85rem;">自信光芒</div>
+          </div>
+          <div class="character-card" data-quote="加油鸭 🎵" style="background:var(--bg-secondary); border-radius:16px; padding:14px; text-align:center; cursor:pointer; border:1px solid var(--border-color); transition:all 0.3s;">
+            <div style="width:60px; height:60px; border-radius:50%; margin:0 auto 8px; background:linear-gradient(135deg,#ede9fe,#c4b5fd); display:flex; align-items:center; justify-content:center; font-size:1.8rem;">🎵</div>
+            <div style="font-weight:600; font-size:0.85rem;">音乐灵魂</div>
+          </div>
+          <div class="character-card" data-quote="YOU WILL NEVER WALK ALONE! 👑" style="background:var(--bg-secondary); border-radius:16px; padding:14px; text-align:center; cursor:pointer; border:1px solid var(--border-color); transition:all 0.3s;">
+            <div style="width:60px; height:60px; border-radius:50%; margin:0 auto 8px; background:linear-gradient(135deg,#fef3c7,#fcd34d); display:flex; align-items:center; justify-content:center; font-size:1.8rem;">👑</div>
+            <div style="font-weight:600; font-size:0.85rem;">童话公主</div>
+          </div>
+          <div class="character-card" data-quote="我们一定会见面的! 💫" style="background:var(--bg-secondary); border-radius:16px; padding:14px; text-align:center; cursor:pointer; border:1px solid var(--border-color); transition:all 0.3s;">
+            <div style="width:60px; height:60px; border-radius:50%; margin:0 auto 8px; background:linear-gradient(135deg,#d1fae5,#6ee7b7); display:flex; align-items:center; justify-content:center; font-size:1.8rem;">💫</div>
+            <div style="font-weight:600; font-size:0.85rem;">追梦少女</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-① 照片轮播（10秒自动翻页） -->
+    <div class="reveal">
+      <div class="card" style="padding:12px;">
+        <div class="section-title"><span class="icon">🖼️</span>照片轮播</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-bottom:8px;">
+          💡 点击图片全屏预览 · 左右滑动翻页
+        </div>
+        <div style="position:relative; overflow:hidden; border-radius:12px;" id="photoCarouselContainer">
+          <div class="carousel-track" id="photoCarouselTrack">
+            <!-- JS 动态渲染照片 -->
+          </div>
+          <!-- 轮播指示器 -->
+          <div style="display:flex; justify-content:center; gap:6px; padding:8px;" id="photoCarouselDots"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-② 独立视频专区 -->
+    <div class="reveal">
+      <div class="card">
+        <div class="section-title"><span class="icon">🎬</span>视频专区</div>
+        <!-- 当前视频标题 -->
+        <div style="font-weight:600; font-size:0.9rem; text-align:center; margin-bottom:6px; color:var(--text-primary);" id="currentVideoTitle">未选择视频</div>
+        <!-- 【替换自定义素材】修改 VideoPlayer.playlist 数组 -->
+        <div style="position:relative; border-radius:12px; overflow:hidden; background:#000; aspect-ratio:16/9;">
+          <video id="mainVideo" style="width:100%; height:100%; object-fit:contain;" controls playsinline preload="metadata"
+            poster="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='225'%3E%3Crect fill='%231a1535' width='400' height='225'/%3E%3Ctext x='200' y='115' text-anchor='middle' fill='%23c084fc' font-size='14'%3E🎬 替换为你的视频%3C/text%3E%3C/svg%3E">
+            <!-- 【替换自定义素材】替换 src 为实际 MP4 地址 -->
+            <source src="" type="video/mp4" id="videoSource">
+            你的浏览器不支持视频播放。
+          </video>
+          <!-- 全屏 & 静音按钮 -->
+          <button id="fullscreenBtn" style="position:absolute; bottom:8px; right:8px; background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:0.75rem; cursor:pointer; z-index:5;">⛶ 全屏</button>
+          <button id="muteBtn" style="position:absolute; bottom:8px; right:60px; background:rgba(0,0,0,0.6); color:#fff; border:none; border-radius:8px; padding:4px 10px; font-size:0.75rem; cursor:pointer; z-index:5;">🔊</button>
+        </div>
+        <!-- 上/下一个切换 -->
+        <div style="display:flex; justify-content:center; align-items:center; gap:16px; margin-top:10px;">
+          <button class="btn btn-sm btn-secondary" id="prevVideoBtn" style="border-radius:50%; width:44px; height:44px; padding:0;">⏮</button>
+          <span style="font-size:0.75rem; color:var(--text-muted);" id="videoIndexLabel">1 / 1</span>
+          <button class="btn btn-sm btn-secondary" id="nextVideoBtn" style="border-radius:50%; width:44px; height:44px; padding:0;">⏭</button>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; text-align:center;">
+          💡 在代码中搜索 <code style="background:var(--bg-secondary);padding:2px 6px;border-radius:4px;">VideoPlayer.playlist</code> 替换 MP4 地址
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-③ 黑胶悬浮音频播放器 -->
+    <div class="reveal">
+      <div class="card" style="text-align:center;">
+        <div class="section-title" style="justify-content:center;"><span class="icon">🎵</span>黑胶音频播放器</div>
+        <!-- 黑胶碟片 -->
+        <div class="vinyl-disc" id="vinylDisc" style="margin:0 auto 16px;"></div>
+        <!-- 歌曲信息 -->
+        <div style="font-weight:600; margin-bottom:4px; color:var(--text-primary);" id="currentSongTitle">未选择歌曲</div>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-bottom:12px;" id="currentSongArtist">—</div>
+        <!-- 进度条 -->
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+          <span style="font-size:0.7rem; color:var(--text-muted);" id="currentTime">00:00</span>
+          <input type="range" id="audioProgress" value="0" min="0" max="100" style="flex:1; accent-color:var(--accent);">
+          <span style="font-size:0.7rem; color:var(--text-muted);" id="duration">00:00</span>
+        </div>
+        <!-- 控制按钮 -->
+        <div style="display:flex; justify-content:center; align-items:center; gap:20px;">
+          <button class="btn btn-sm btn-secondary" id="prevSongBtn" style="border-radius:50%; width:44px; height:44px; padding:0;">⏮</button>
+          <button class="btn btn-primary" id="playPauseBtn" style="border-radius:50%; width:56px; height:56px; padding:0; font-size:1.3rem;">▶️</button>
+          <button class="btn btn-sm btn-secondary" id="nextSongBtn" style="border-radius:50%; width:44px; height:44px; padding:0;">⏭</button>
+        </div>
+        <!-- 音频元素 -->
+        <audio id="audioPlayer" preload="metadata"></audio>
+        <div style="font-size:0.75rem; color:var(--text-muted); margin-top:10px; text-align:center;">
+          💡 在代码中搜索 <code style="background:var(--bg-secondary);padding:2px 6px;border-radius:4px;">audioPlaylist</code> 数组，替换为你的 MP3 歌曲链接
+        </div>
+      </div>
+    </div>
+
+    <!-- 页面底部留白 -->
+    <div style="height:40px;"></div>
+
+  </div><!-- /main-container -->
+
+  <!-- ========== 右下角悬浮爱心彩蛋 ========== -->
+  <button class="easter-egg-btn" id="easterEggBtn" title="点我获取惊喜">💝</button>
+
+  <!-- ========== 台词弹窗模态框 ========== -->
+  <div class="modal-overlay" id="quoteModal" style="display:none;">
+    <div class="modal-sheet" style="text-align:center;">
+      <div style="font-size:3rem; margin-bottom:12px;">💖</div>
+      <div style="font-size:1.2rem; font-weight:600; line-height:1.6; color:var(--text-primary); margin-bottom:8px;" id="quoteText"></div>
+      <div style="font-size:0.8rem; color:var(--text-muted);" id="quoteSource"></div>
+      <button class="btn btn-secondary" style="margin-top:16px; width:100%;" onclick="document.getElementById('quoteModal').style.display='none'">关闭</button>
+    </div>
+  </div>
+
+  <!-- ========== 图片全屏预览 ========== -->
+  <div class="modal-overlay" id="lightbox" style="display:none; align-items:center;">
+    <div style="position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center;">
+      <button style="position:absolute; top:16px; right:16px; z-index:10; background:rgba(0,0,0,0.5); color:#fff; border:none; border-radius:50%; width:40px; height:40px; font-size:1.2rem; cursor:pointer;"
+        onclick="document.getElementById('lightbox').style.display='none'">✕</button>
+      <img id="lightboxImg" src="" style="max-width:95%; max-height:85vh; border-radius:12px; object-fit:contain;" alt="预览">
+      <!-- 左右翻页提示 -->
+      <div style="position:absolute; bottom:24px; left:50%; transform:translateX(-50%); color:#fff; font-size:0.8rem; background:rgba(0,0,0,0.5); padding:4px 14px; border-radius:50px;">
+        ← 左右滑动翻页 →
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 设置入坑日期模态框 ========== -->
+  <div class="modal-overlay" id="dateModal" style="display:none;">
+    <div class="modal-sheet">
+      <div style="font-weight:700; font-size:1.1rem; text-align:center; margin-bottom:16px;">📅 设置入坑日期</div>
+      <div style="font-size:0.85rem; color:var(--text-muted); text-align:center; margin-bottom:14px;">选择你开始喜欢 Sabrina 的日期</div>
+      <input type="date" class="input-field" id="startDateInput" style="margin-bottom:14px; text-align:center; font-size:1rem;">
+      <div style="display:flex; gap:10px;">
+        <button class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('dateModal').style.display='none'">取消</button>
+        <button class="btn btn-primary" style="flex:1;" id="saveStartDateBtn">💾 保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Toast 容器 ========== -->
+  <div id="toastContainer"></div>
+
+  <!-- ========== 满屏闪光层 ========== -->
+  <div id="screenFlashContainer"></div>
+
+
+  <!-- ==================== 核心 JavaScript ==================== -->
+  <script>
+  (function() {
+    'use strict';
+
+    // ===================== 工具函数 =====================
+
+    /** LocalStorage 安全读写 */
+    const storage = {
+      get(key, fallback = null) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      }
+    };
+
+    /** 生成唯一 ID */
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    /** Toast 提示 */
+    function toast(msg, duration = 2200) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), duration + 400);
+    }
+
+    /** 格式化数字补零 */
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    /** 格式化日期 */
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const d = new Date(dateStr);
+      return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+    }
+
+    /** 获取今天的日期字符串 YYYY-MM-DD */
+    function todayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    /** 计算两个日期之间的天数 */
+    function daysBetween(d1, d2) {
+      return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    // ===================== 主题管理 =====================
+    const ThemeManager = {
+      init() {
+        const saved = storage.get('sabrina_theme', 'light');
+        this.set(saved);
+        document.getElementById('themeToggle').addEventListener('click', () => this.toggle());
+      },
+      set(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeToggle').textContent = theme === 'dark' ? '☀️' : '🌙';
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === 'dark' ? '#0a0818' : '#fff5f5';
+        // iOS 状态栏：浅色内容（dark 主题下用黑底白字）
+        const statusBar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (statusBar) statusBar.content = theme === 'dark' ? 'black-translucent' : 'default';
+        storage.set('sabrina_theme', theme);
+      },
+      toggle() {
+        const current = document.documentElement.getAttribute('data-theme');
+        this.set(current === 'dark' ? 'light' : 'dark');
+      }
+    };
+
+    // ===================== 爱心粒子系统（低密度） =====================
+    const ParticleSystem = {
+      canvas: null, ctx: null,
+      particles: [],
+      maxParticles: 25, // 低密度，不遮挡控件
+      width: 0, height: 0,
+      animId: null,
+
+      init() {
+        this.canvas = document.getElementById('particleCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        // 初始化粒子
+        for (let i = 0; i < this.maxParticles; i++) {
+          this.particles.push(this.createParticle(true));
+        }
+        this.animate();
+      },
+
+      resize() {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = this.width;
+        this.canvas.height = this.height;
+      },
+
+      createParticle(randomY = false) {
+        return {
+          x: Math.random() * this.width,
+          y: randomY ? Math.random() * this.height : this.height + 20,
+          size: Math.random() * 10 + 5,
+          speed: Math.random() * 0.4 + 0.15, // 慢速上升
+          drift: (Math.random() - 0.5) * 0.3,
+          opacity: Math.random() * 0.25 + 0.08,
+          wobble: Math.random() * Math.PI * 2,
+          wobbleSpeed: Math.random() * 0.015 + 0.005,
+        };
+      },
+
+      drawHeart(ctx, x, y, size, opacity) {
+        ctx.save();
+        ctx.globalAlpha = opacity;
+        ctx.fillStyle = document.documentElement.getAttribute('data-theme') === 'dark'
+          ? `rgba(192,132,252,${opacity + 0.1})`
+          : `rgba(236,72,153,${opacity + 0.1})`;
+        ctx.beginPath();
+        const s = size;
+        const topCurveHeight = s * 0.3;
+        ctx.moveTo(x, y + topCurveHeight);
+        // 左半心
+        ctx.bezierCurveTo(x, y, x - s / 2, y, x - s / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x - s / 2, y + (s + topCurveHeight) / 2, x, y + (s + topCurveHeight) / 2, x, y + s);
+        // 右半心
+        ctx.bezierCurveTo(x, y + (s + topCurveHeight) / 2, x + s / 2, y + (s + topCurveHeight) / 2, x + s / 2, y + topCurveHeight);
+        ctx.bezierCurveTo(x + s / 2, y, x, y, x, y + topCurveHeight);
+        ctx.fill();
+        ctx.restore();
+      },
+
+      animate() {
+        this.ctx.clearRect(0, 0, this.width, this.height);
+        for (const p of this.particles) {
+          p.y -= p.speed;
+          p.wobble += p.wobbleSpeed;
+          const x = p.x + Math.sin(p.wobble) * 15;
+          this.drawHeart(this.ctx, x, p.y, p.size, p.opacity);
+          // 重置到画面底部
+          if (p.y < -30) {
+            p.y = this.height + 20;
+            p.x = Math.random() * this.width;
+          }
+        }
+        this.animId = requestAnimationFrame(() => this.animate());
+      }
+    };
+
+    // ===================== 日期时间显示 =====================
+    const DateTimeDisplay = {
+      init() {
+        this.update();
+        setInterval(() => this.update(), 1000);
+      },
+      update() {
+        const now = new Date();
+        const weekDays = ['日', '一', '二', '三', '四', '五', '六'];
+        const dateStr = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 星期${weekDays[now.getDay()]}`;
+        const timeStr = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        document.getElementById('dateDisplay').textContent = dateStr;
+        document.getElementById('timeDisplay').textContent = timeStr;
+      }
+    };
+
+    // ===================== 入坑计时 =====================
+    const LoveTimer = {
+      get startDate() { return storage.get('sabrina_start_date', ''); },
+      bgTimer: null,
+      bgIndex: 0,
+
+      init() {
+        document.getElementById('setStartDateBtn').addEventListener('click', () => this.openDatePicker());
+        document.getElementById('saveStartDateBtn').addEventListener('click', () => this.saveDate());
+        this.update();
+        this.startBgCarousel();
+        // 每分钟更新一次（天数的变化在午夜）
+        setInterval(() => this.update(), 60000);
+      },
+
+      /** 计时卡片背景轮播：用照片轮播的图片，每10秒切换 */
+      startBgCarousel() {
+        const imgs = Gallery.images;
+        if (!imgs || imgs.length === 0) return;
+        const bgImg = document.getElementById('timerBgImg');
+        // 初始第一张
+        bgImg.src = imgs[0].src;
+        this.bgIndex = 0;
+        if (imgs.length <= 1) return;
+        this.bgTimer = setInterval(() => {
+          this.bgIndex = (this.bgIndex + 1) % imgs.length;
+          bgImg.style.opacity = '0.2';
+          setTimeout(() => {
+            bgImg.src = imgs[this.bgIndex].src;
+            bgImg.style.opacity = '0.35';
+          }, 600);
+        }, 10000);
+      },
+
+      openDatePicker() {
+        const input = document.getElementById('startDateInput');
+        input.value = this.startDate || todayStr();
+        input.max = todayStr();
+        document.getElementById('dateModal').style.display = 'flex';
+      },
+
+      saveDate() {
+        const input = document.getElementById('startDateInput');
+        if (!input.value) { toast('请选择日期'); return; }
+        if (new Date(input.value) > new Date()) { toast('入坑日期不能是未来哦～'); return; }
+        storage.set('sabrina_start_date', input.value);
+        document.getElementById('dateModal').style.display = 'none';
+        this.update();
+        toast('💖 入坑日期已保存');
+      },
+
+      update() {
+        const sd = this.startDate;
+        const daysEl = document.getElementById('loveDays');
+        const labelEl = document.getElementById('startDateLabel');
+        const cardEl = document.getElementById('timerCard');
+
+        if (!sd) {
+          daysEl.textContent = '?';
+          labelEl.textContent = '点击下方设置入坑日期';
+          return;
+        }
+
+        const start = new Date(sd);
+        const today = new Date();
+        const days = daysBetween(start, today) + 1; // 包含当天
+
+        daysEl.textContent = days;
+        labelEl.textContent = `自 ${formatDate(sd)} 起`;
+
+        // 里程碑检测：满百天或整周年
+        const isMilestone = (days % 100 === 0) || (days % 365 === 0);
+        // 每日首次打开闪光（简化：每次刷新检测到里程碑就闪）
+        const lastMilestoneDay = storage.get('sabrina_last_milestone_day', 0);
+        if (isMilestone && days !== lastMilestoneDay) {
+          this.celebrate(days);
+          storage.set('sabrina_last_milestone_day', days);
+        }
+      },
+
+      celebrate(days) {
+        const card = document.getElementById('timerCard');
+        card.classList.add('timer-milestone');
+        setTimeout(() => card.classList.remove('timer-milestone'), 1800);
+
+        // 满屏闪光
+        const container = document.getElementById('screenFlashContainer');
+        const flash = document.createElement('div');
+        flash.className = 'screen-flash';
+        container.appendChild(flash);
+        setTimeout(() => flash.remove(), 1200);
+
+        // 弹窗祝贺
+        let msg = '';
+        if (days % 365 === 0) {
+          msg = `🎉 喜欢 Sabrina 整整 ${days / 365} 周年啦！`;
+        } else if (days % 100 === 0) {
+          msg = `✨ 喜欢 Sabrina ${days} 天啦！百天里程碑达成！`;
+        }
+        if (msg) {
+          document.getElementById('quoteText').textContent = msg;
+          document.getElementById('quoteSource').textContent = '💖 感谢一路陪伴';
+          document.getElementById('quoteModal').style.display = 'flex';
+        }
+      }
+    };
+
+    // ===================== 待办事项 + 系统通知 =====================
+    const TodoManager = {
+      get todos() { return storage.get('sabrina_todos', []); },
+      set todos(v) { storage.set('sabrina_todos', v); },
+      currentFilter: 'all',
+      checkInterval: null,
+
+      init() {
+        this.render();
+        document.getElementById('addTodoBtn').addEventListener('click', () => this.add());
+        document.getElementById('todoInput').addEventListener('keydown', e => {
+          if (e.key === 'Enter') this.add();
+        });
+        // 筛选按钮
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active', 'btn-primary'));
+            document.querySelectorAll('.filter-btn').forEach(b => { b.classList.add('btn-secondary'); b.classList.remove('btn-primary'); });
+            btn.classList.add('active', 'btn-primary');
+            btn.classList.remove('btn-secondary');
+            this.currentFilter = btn.dataset.filter;
+            this.render();
+          });
+        });
+        // 通知权限引导
+        this.checkNotificationPermission();
+        document.getElementById('enableNotification').addEventListener('click', () => this.requestNotification());
+        // 定时轮询（每30秒检查一次，提升精度）
+        this.checkReminders();
+        this.checkInterval = setInterval(() => this.checkReminders(), 30000);
+        // 页面可见性变化时也检查
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) this.checkReminders();
+        });
+      },
+
+      checkNotificationPermission() {
+        if (!('Notification' in window)) return;
+        if (Notification.permission === 'granted') {
+          document.getElementById('notificationGuide').style.display = 'none';
+        } else if (Notification.permission === 'default') {
+          document.getElementById('notificationGuide').style.display = 'block';
+        }
+      },
+
+      async requestNotification() {
+        if (!('Notification' in window)) {
+          toast('你的浏览器不支持通知功能');
+          return;
+        }
+        const result = await Notification.requestPermission();
+        if (result === 'granted') {
+          document.getElementById('notificationGuide').style.display = 'none';
+          toast('✅ 通知已开启，Sabrina会准时提醒你');
+        } else {
+          toast('⚠️ 通知权限被拒绝，无法弹窗提醒');
+        }
+      },
+
+      add() {
+        const input = document.getElementById('todoInput');
+        const category = document.getElementById('todoCategory').value;
+        const date = document.getElementById('todoDate').value;
+        const time = document.getElementById('todoTime').value;
+        const text = input.value.trim();
+        if (!text) { toast('请输入待办内容'); return; }
+        const todo = {
+          id: uid(),
+          content: text,
+          category,
+          todoDate: date || todayStr(),
+          reminderTime: time || null,
+          completed: false,
+          createdAt: Date.now()
+        };
+        const todos = this.todos;
+        todos.unshift(todo);
+        this.todos = todos;
+        input.value = '';
+        document.getElementById('todoDate').value = '';
+        document.getElementById('todoTime').value = '';
+        this.render();
+        toast('✅ 待办已添加');
+      },
+
+      toggle(id) {
+        const todos = this.todos;
+        const idx = todos.findIndex(t => t.id === id);
+        if (idx >= 0) {
+          todos[idx].completed = !todos[idx].completed;
+          this.todos = todos;
+          this.render();
+        }
+      },
+
+      remove(id) {
+        const todos = this.todos.filter(t => t.id !== id);
+        this.todos = todos;
+        this.render();
+        toast('🗑️ 已删除');
+      },
+
+      getFiltered() {
+        const todos = this.todos;
+        if (this.currentFilter === 'active') return todos.filter(t => !t.completed);
+        if (this.currentFilter === 'done') return todos.filter(t => t.completed);
+        return todos;
+      },
+
+      /** 检查过期待办并在打开页面时汇总 */
+      checkReminders() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') {
+          if (Notification.permission === 'default') {
+            document.getElementById('notificationGuide').style.display = 'block';
+          }
+          return;
+        }
+        document.getElementById('notificationGuide').style.display = 'none';
+
+        const now = new Date();
+        const currentDate = todayStr();
+        const currentTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        const lastCheckKey = 'sabrina_last_reminder_check';
+        const lastChecked = storage.get(lastCheckKey, {});
+
+        const todos = this.todos.filter(t => !t.completed && t.reminderTime);
+
+        for (const todo of todos) {
+          const td = todo.todoDate || currentDate;
+          // 精确匹配：日期+时间都对应才触发
+          const checkedKey = `${todo.id}_${td}_${currentTime}`;
+          if (lastChecked[checkedKey]) continue;
+
+          if (td === currentDate && todo.reminderTime === currentTime) {
+            this.sendNotification(todo);
+            if (!lastChecked[todo.id]) lastChecked[todo.id] = {};
+            lastChecked[checkedKey] = true;
+          }
+        }
+
+        storage.set(lastCheckKey, lastChecked);
+      },
+
+      sendNotification(todo) {
+        const catEmoji = { '学习': '📚', '生活': '🏠', 'Sabrina相关': '💖' };
+        const emoji = catEmoji[todo.category] || '📋';
+        const dateStr = todo.todoDate ? formatDate(todo.todoDate) + ' ' : '';
+        new Notification('Sabrina贴心提醒', {
+          body: `${emoji} [${todo.category}] ${todo.content}\n📅 ${dateStr}⏰ ${todo.reminderTime}`,
+          icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">💝</text></svg>',
+          tag: `sabrina-todo-${todo.id}`,
+          requireInteraction: true,
+        });
+      },
+
+      /** 页面打开时自动弹窗汇总全部过期待办 */
+      showOverdueSummary() {
+        const now = new Date();
+        const currentDate = todayStr();
+        const currentMinutes = now.getHours() * 60 + now.getMinutes();
+        const overdue = this.todos.filter(t => {
+          if (!t.reminderTime || t.completed) return false;
+          const td = t.todoDate || currentDate;
+          // 日期已过，或者今天但时间已过
+          if (td < currentDate) return true;
+          if (td === currentDate) {
+            const [h, m] = t.reminderTime.split(':').map(Number);
+            return (h * 60 + m) < currentMinutes;
+          }
+          return false;
+        });
+
+        const container = document.getElementById('overdueContainer');
+        if (overdue.length === 0) {
+          container.style.display = 'none';
+          return;
+        }
+
+        container.style.display = 'block';
+        container.innerHTML = `
+          <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:10px 14px; margin-bottom:8px;">
+            <div style="font-weight:600; font-size:0.85rem; color:var(--warning); margin-bottom:6px;">
+              ⚠️ 以下 ${overdue.length} 项待办已过期：
+            </div>
+            ${overdue.map(t => `<div style="font-size:0.8rem; padding:3px 0; color:var(--text-secondary);">• [${this.escapeHtml(t.category)}] ${this.escapeHtml(t.content)}（${t.todoDate || ''} ${t.reminderTime}）</div>`).join('')}
+          </div>
+        `;
+      },
+
+      render() {
+        const filtered = this.getFiltered();
+        const list = document.getElementById('todoList');
+        if (filtered.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">暂无待办事项 ✨</div>`;
+          return;
+        }
+        // 按日期时间排序（未完成的在前，日期近的在前）
+        const sorted = [...filtered].sort((a, b) => {
+          if (a.completed !== b.completed) return a.completed ? 1 : -1;
+          const da = a.todoDate || '9999';
+          const db = b.todoDate || '9999';
+          if (da !== db) return da.localeCompare(db);
+          return (a.reminderTime || '99:99').localeCompare(b.reminderTime || '99:99');
+        });
+        list.innerHTML = sorted.map(t => `
+          <div class="todo-item ${t.completed ? 'completed' : ''}" data-id="${t.id}">
+            <div class="todo-checkbox" onclick="TodoManager.toggle('${t.id}')">✓</div>
+            <div style="flex:1; min-width:0;">
+              <div class="todo-text" style="font-size:0.88rem; word-break:break-all;">${this.escapeHtml(t.content)}</div>
+              <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap; align-items:center;">
+                <span class="badge">${this.escapeHtml(t.category)}</span>
+                <span style="font-size:0.7rem; color:var(--text-muted);">📅 ${formatDate(t.todoDate)}</span>
+                ${t.reminderTime ? `<span style="font-size:0.7rem; color:var(--accent);">⏰ ${t.reminderTime}</span>` : ''}
+              </div>
+            </div>
+            <button class="btn btn-xs btn-secondary" onclick="TodoManager.remove('${t.id}')" style="flex-shrink:0; color:var(--error);">🗑</button>
+          </div>
+        `).join('');
+      },
+
+      escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    };
+    // 暴露到全局用于 onclick
+    window.TodoManager = TodoManager;
+
+    // ===================== 纪念日倒计时 =====================
+    const CountdownManager = {
+      get countdowns() { return storage.get('sabrina_countdowns', []); },
+      set countdowns(v) { storage.set('sabrina_countdowns', v); },
+
+      init() {
+        document.getElementById('addCdBtn').addEventListener('click', () => this.add());
+        this.render();
+        // 每天更新
+        setInterval(() => this.render(), 3600000);
+      },
+
+      add() {
+        const name = document.getElementById('cdName').value.trim();
+        const date = document.getElementById('cdDate').value;
+        const note = document.getElementById('cdNote').value.trim();
+        if (!name) { toast('请输入纪念日名称'); return; }
+        if (!date) { toast('请选择日期'); return; }
+        const cd = { id: uid(), name, date, note, createdAt: Date.now() };
+        const cds = this.countdowns;
+        cds.unshift(cd);
+        this.countdowns = cds;
+        document.getElementById('cdName').value = '';
+        document.getElementById('cdDate').value = '';
+        document.getElementById('cdNote').value = '';
+        this.render();
+        toast('⏳ 纪念日已添加');
+      },
+
+      remove(id) {
+        const cds = this.countdowns.filter(c => c.id !== id);
+        this.countdowns = cds;
+        this.render();
+      },
+
+      render() {
+        const list = document.getElementById('countdownList');
+        const cds = this.countdowns;
+        if (cds.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:16px; color:var(--text-muted); font-size:0.85rem;">还没有纪念日～</div>`;
+          return;
+        }
+
+        const now = new Date();
+
+        // 按剩余天数排序（最近的在前）
+        const sorted = [...cds].sort((a, b) => {
+          return daysBetween(now, new Date(a.date)) - daysBetween(now, new Date(b.date));
+        });
+
+        list.innerHTML = sorted.map(c => {
+          const target = new Date(c.date);
+          const remaining = daysBetween(now, target);
+          const isToday = remaining === 0;
+          const isPast = remaining < 0;
+          let statusText, statusColor;
+          if (isToday) {
+            statusText = '🎉 就是今天！';
+            statusColor = 'var(--accent)';
+          } else if (isPast) {
+            statusText = `已过去 ${Math.abs(remaining)} 天`;
+            statusColor = 'var(--text-muted)';
+          } else {
+            statusText = `还有 ${remaining} 天`;
+            statusColor = 'var(--accent)';
+          }
+          return `
+            <div style="display:flex; align-items:center; gap:10px; padding:10px; border-radius:12px; background:var(--bg-secondary); margin-bottom:6px;">
+              <div style="text-align:center; flex-shrink:0; min-width:50px;">
+                <div style="font-size:1.2rem; font-weight:700; color:${statusColor};">${remaining}</div>
+                <div style="font-size:0.6rem; color:var(--text-muted);">天</div>
+              </div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:600; font-size:0.88rem;">${this.escapeHtml(c.name)}</div>
+                <div style="font-size:0.72rem; color:var(--text-muted);">${formatDate(c.date)}${c.note ? ' · ' + this.escapeHtml(c.note) : ''}</div>
+              </div>
+              <button class="btn btn-xs btn-secondary" onclick="CountdownManager.remove('${c.id}')" style="flex-shrink:0; color:var(--error);">🗑</button>
+            </div>
+          `;
+        }).join('');
+      },
+
+      escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    };
+    window.CountdownManager = CountdownManager;
+
+    // ===================== 分类备忘录 =====================
+    const MemoManager = {
+      get memos() { return storage.get('sabrina_memos', []); },
+      set memos(v) { storage.set('sabrina_memos', v); },
+      editingId: null,
+
+      init() {
+        document.getElementById('addMemoBtn').addEventListener('click', () => this.save());
+        document.getElementById('memoSearch').addEventListener('input', () => this.render());
+        this.render();
+      },
+
+      save() {
+        const category = document.getElementById('memoCategory').value;
+        const title = document.getElementById('memoTitle').value.trim();
+        const content = document.getElementById('memoContent').value.trim();
+        const memoDate = document.getElementById('memoDate').value || todayStr();
+        const memoTime = document.getElementById('memoTime').value || '';
+        if (!title && !content) { toast('请输入标题或内容'); return; }
+
+        if (this.editingId) {
+          const memos = this.memos;
+          const idx = memos.findIndex(m => m.id === this.editingId);
+          if (idx >= 0) {
+            memos[idx].title = title || '无标题';
+            memos[idx].content = content;
+            memos[idx].category = category;
+            memos[idx].memoDate = memoDate;
+            memos[idx].memoTime = memoTime;
+            memos[idx].updatedAt = Date.now();
+            this.memos = memos;
+          }
+          this.editingId = null;
+          document.getElementById('addMemoBtn').textContent = '➕ 保存笔记';
+          toast('📝 笔记已更新');
+        } else {
+          const memo = {
+            id: uid(),
+            title: title || '无标题',
+            content,
+            category,
+            memoDate,
+            memoTime,
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+          };
+          const memos = this.memos;
+          memos.unshift(memo);
+          this.memos = memos;
+          toast('📝 笔记已保存');
+        }
+
+        document.getElementById('memoTitle').value = '';
+        document.getElementById('memoContent').value = '';
+        document.getElementById('memoDate').value = '';
+        document.getElementById('memoTime').value = '';
+        this.render();
+      },
+
+      edit(id) {
+        const memo = this.memos.find(m => m.id === id);
+        if (!memo) return;
+        document.getElementById('memoCategory').value = memo.category;
+        document.getElementById('memoTitle').value = memo.title;
+        document.getElementById('memoContent').value = memo.content;
+        document.getElementById('memoDate').value = memo.memoDate || '';
+        document.getElementById('memoTime').value = memo.memoTime || '';
+        this.editingId = id;
+        document.getElementById('addMemoBtn').textContent = '✏️ 更新笔记';
+        document.getElementById('memoTitle').scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('memoTitle').focus();
+      },
+
+      remove(id) {
+        const memos = this.memos.filter(m => m.id !== id);
+        this.memos = memos;
+        if (this.editingId === id) {
+          this.editingId = null;
+          document.getElementById('memoTitle').value = '';
+          document.getElementById('memoContent').value = '';
+          document.getElementById('addMemoBtn').textContent = '➕ 保存笔记';
+        }
+        this.render();
+        toast('🗑️ 笔记已删除');
+      },
+
+      copyById(id) {
+        const memo = this.memos.find(m => m.id === id);
+        if (!memo) return;
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(memo.content).then(() => toast('📋 已复制到剪贴板'));
+        } else {
+          toast('⚠️ 复制功能不可用');
+        }
+      },
+
+      render() {
+        const search = document.getElementById('memoSearch').value.toLowerCase();
+        let memos = this.memos;
+        if (search) {
+          memos = memos.filter(m =>
+            m.title.toLowerCase().includes(search) ||
+            m.content.toLowerCase().includes(search) ||
+            m.category.toLowerCase().includes(search)
+          );
+        }
+
+        const list = document.getElementById('memoList');
+        if (memos.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.85rem;">${search ? '没有找到匹配的笔记' : '还没有笔记～'}</div>`;
+          return;
+        }
+
+        list.innerHTML = memos.map(m => `
+          <div style="padding:12px; border-radius:12px; background:var(--bg-secondary); margin-bottom:8px; border:1px solid var(--border-color);">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:600; font-size:0.88rem; word-break:break-all;">${this.escapeHtml(m.title)}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin:2px 0;">
+                  <span class="badge">${this.escapeHtml(m.category)}</span>
+                  <span style="margin-left:6px;">📅 ${formatDate(m.memoDate)}</span>
+                  ${m.memoTime ? `<span style="margin-left:4px;">⏰ ${m.memoTime}</span>` : ''}
+                </div>
+                <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:4px; line-height:1.5; white-space:pre-wrap; word-break:break-all;">${this.escapeHtml(m.content.slice(0, 150))}${m.content.length > 150 ? '…' : ''}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; margin-top:8px; justify-content:flex-end;">
+              <button class="btn btn-xs btn-secondary memo-copy-btn" data-memo-id="${m.id}">📋 复制</button>
+              <button class="btn btn-xs btn-secondary memo-edit-btn" data-memo-id="${m.id}">✏️ 编辑</button>
+              <button class="btn btn-xs btn-secondary memo-delete-btn" data-memo-id="${m.id}" style="color:var(--error);">🗑</button>
+            </div>
+          </div>
+        `).join('');
+
+        // 使用事件委托代替 inline onclick，避免 HTML 属性转义问题
+        list.querySelectorAll('.memo-copy-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.copyById(btn.dataset.memoId));
+        });
+        list.querySelectorAll('.memo-edit-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.edit(btn.dataset.memoId));
+        });
+        list.querySelectorAll('.memo-delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => this.remove(btn.dataset.memoId));
+        });
+      },
+
+      escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    };
+    window.MemoManager = MemoManager;
+
+    // ===================== 收支记账（按天分组 + 月份翻看） =====================
+    const FinanceManager = {
+      get finances() { return storage.get('sabrina_finances', []); },
+      set finances(v) { storage.set('sabrina_finances', v); },
+      // 当前查看的年月
+      viewYear: new Date().getFullYear(),
+      viewMonth: new Date().getMonth() + 1,
+
+      init() {
+        document.getElementById('addFinanceBtn').addEventListener('click', () => this.add());
+        document.getElementById('prevMonthBtn').addEventListener('click', () => this.prevMonth());
+        document.getElementById('nextMonthBtn').addEventListener('click', () => this.nextMonth());
+        // 默认日期为今天
+        document.getElementById('financeDate').value = todayStr();
+        this.render();
+      },
+
+      add() {
+        const type = document.getElementById('financeType').value;
+        const amountStr = document.getElementById('financeAmount').value;
+        const note = document.getElementById('financeNote').value.trim();
+        const date = document.getElementById('financeDate').value || todayStr();
+        const amount = parseFloat(amountStr);
+        if (!amountStr || isNaN(amount) || amount <= 0) { toast('请输入有效金额'); return; }
+        const entry = {
+          id: uid(),
+          type,
+          amount,
+          note,
+          date,
+          createdAt: Date.now()
+        };
+        const finances = this.finances;
+        finances.unshift(entry);
+        this.finances = finances;
+        // 自动跳到记录所在月份
+        const [y, m] = date.split('-').map(Number);
+        this.viewYear = y; this.viewMonth = m;
+        document.getElementById('financeAmount').value = '';
+        document.getElementById('financeNote').value = '';
+        document.getElementById('financeDate').value = todayStr();
+        this.render();
+        toast('💰 已记录');
+      },
+
+      remove(id) {
+        const finances = this.finances.filter(f => f.id !== id);
+        this.finances = finances;
+        this.render();
+      },
+
+      prevMonth() {
+        this.viewMonth--;
+        if (this.viewMonth < 1) { this.viewMonth = 12; this.viewYear--; }
+        this.render();
+      },
+      nextMonth() {
+        // 不能超过当前月份
+        const now = new Date();
+        const curMax = now.getFullYear() * 100 + now.getMonth() + 1;
+        const next = this.viewYear * 100 + this.viewMonth + 1;
+        if (next > curMax) return;
+        this.viewMonth++;
+        if (this.viewMonth > 12) { this.viewMonth = 1; this.viewYear++; }
+        this.render();
+      },
+
+      getSummary(year, month) {
+        const prefix = `${year}-${pad(month)}`;
+        const monthFinances = this.finances.filter(f => f.date.startsWith(prefix));
+        let income = 0, expense = 0;
+        for (const f of monthFinances) {
+          if (f.type === 'income') income += f.amount;
+          else expense += f.amount;
+        }
+        return { income, expense, balance: income - expense, records: monthFinances };
+      },
+
+      /** 按天分组 */
+      groupByDay(records) {
+        const groups = {};
+        for (const r of records) {
+          if (!groups[r.date]) groups[r.date] = [];
+          groups[r.date].push(r);
+        }
+        // 按日期倒序
+        return Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(date => ({ date, items: groups[date] }));
+      },
+
+      render() {
+        const { income, expense, balance, records } = this.getSummary(this.viewYear, this.viewMonth);
+        // 月份标签
+        document.getElementById('financeMonthLabel').textContent = `${this.viewYear}年${this.viewMonth}月`;
+        // 汇总
+        document.getElementById('monthIncome').textContent = `¥${income.toFixed(2)}`;
+        document.getElementById('monthExpense').textContent = `¥${expense.toFixed(2)}`;
+        const balEl = document.getElementById('monthBalance');
+        balEl.textContent = `${balance >= 0 ? '' : '-'}¥${Math.abs(balance).toFixed(2)}`;
+        balEl.style.color = balance >= 0 ? 'var(--success)' : 'var(--error)';
+
+        const list = document.getElementById('financeList');
+        if (records.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.8rem;">该月暂无记录</div>`;
+          return;
+        }
+
+        // 按天分组渲染
+        const groups = this.groupByDay(records);
+        list.innerHTML = groups.map(g => {
+          const dayTotal = g.items.reduce((sum, f) => sum + (f.type === 'income' ? f.amount : -f.amount), 0);
+          return `
+            <div style="margin-bottom:10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:4px 0; border-bottom:1px solid var(--accent); margin-bottom:4px;">
+                <span style="font-weight:600; font-size:0.8rem; color:var(--text-primary);">📅 ${formatDate(g.date)} ${new Date(g.date).toLocaleDateString('zh-CN', {weekday:'short'})}</span>
+                <span style="font-size:0.75rem; font-weight:600; color:${dayTotal >= 0 ? 'var(--success)' : 'var(--error)'};">${dayTotal >= 0 ? '+' : ''}¥${dayTotal.toFixed(2)}</span>
+              </div>
+              ${g.items.map(f => `
+                <div style="display:flex; align-items:center; gap:6px; padding:5px 0; font-size:0.8rem;">
+                  <span style="font-weight:600; color:${f.type === 'income' ? 'var(--success)' : 'var(--error)'}; min-width:55px; text-align:right;">${f.type === 'income' ? '+' : '-'}¥${f.amount.toFixed(2)}</span>
+                  <span style="flex:1; color:var(--text-secondary); font-size:0.75rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${this.escapeHtml(f.note || '—')}</span>
+                  <button class="btn btn-xs btn-secondary" onclick="FinanceManager.remove('${f.id}')" style="flex-shrink:0; padding:1px 5px; font-size:0.6rem; min-height:22px;">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }).join('');
+      },
+
+      escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+    };
+    window.FinanceManager = FinanceManager;
+
+    // ===================== 海报轮播 =====================
+    const Carousel = {
+      current: 0,
+      timer: null,
+
+      init() {
+        const track = document.getElementById('carouselTrack');
+        const slides = track.querySelectorAll('.carousel-slide');
+        if (slides.length === 0) return;
+
+        // 渲染指示器
+        const dotsContainer = document.getElementById('carouselDots');
+        dotsContainer.innerHTML = Array.from(slides).map((_, i) =>
+          `<span style="width:8px;height:8px;border-radius:50%;background:${i===0?'var(--accent)':'var(--border-color)'};transition:all 0.3s;cursor:pointer;" data-index="${i}"></span>`
+        ).join('');
+
+        dotsContainer.querySelectorAll('span').forEach(dot => {
+          dot.addEventListener('click', () => this.goTo(parseInt(dot.dataset.index)));
+        });
+
+        // 自动轮播（3秒）
+        this.startAuto();
+        // 触摸滑动
+        let touchStartX = 0;
+        track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+        track.addEventListener('touchend', e => {
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 50) {
+            if (diff > 0) this.next();
+            else this.prev();
+          }
+        });
+      },
+
+      goTo(index) {
+        const slides = document.getElementById('carouselTrack').querySelectorAll('.carousel-slide');
+        if (slides.length === 0) return;
+        this.current = ((index % slides.length) + slides.length) % slides.length;
+        document.getElementById('carouselTrack').style.transform = `translateX(-${this.current * 100}%)`;
+        // 更新指示器
+        const dots = document.getElementById('carouselDots').querySelectorAll('span');
+        dots.forEach((d, i) => {
+          d.style.background = i === this.current ? 'var(--accent)' : 'var(--border-color)';
+        });
+        this.resetAuto();
+      },
+
+      next() { this.goTo(this.current + 1); },
+      prev() { this.goTo(this.current - 1); },
+
+      startAuto() {
+        this.timer = setInterval(() => this.next(), 3000);
+      },
+      resetAuto() {
+        clearInterval(this.timer);
+        this.startAuto();
+      }
+    };
+
+    // ===================== 角色卡片点击台词 =====================
+    const CharacterCards = {
+      init() {
+        document.querySelectorAll('.character-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const quote = card.dataset.quote;
+            document.getElementById('quoteText').textContent = `"${quote}"`;
+            document.getElementById('quoteSource').textContent = '— Sabrina ✨';
+            document.getElementById('quoteModal').style.display = 'flex';
+          });
+        });
+      }
+    };
+
+    // ===================== 照片轮播（10秒自动翻页 + 点击全屏 + 手势翻页） =====================
+    const Gallery = {
+      current: 0,
+      timer: null,
+      lightboxImages: [],
+      currentLightboxIndex: -1,
+
+      // 【替换自定义素材】修改此数组，替换为你的照片
+      get images() {
+        return [
+          /* 占位示例 —— 替换为你的真实图片路径 */
+          { src: 'zdf5.jpg', title: '年少小庄' },
+          { src: 'zdf6.jpg', title: '小庄好看捏' },
+          { src: 'zdf7.jpg', title: '沙滩小庄' },
+          { src: 'zdf8.jpg', title: '打网球小庄' },
+           { src: 'zdf9.jpg', title: '臭美小庄' },
+           { src: 'zdf10.jpg', title: '胶卷小庄' },
+            { src: 'zdf11.jpg', title: '智利游玩版小庄' },
+             { src: 'zdf12.jpg', title: '深沉小庄' },
+              { src: 'zdf13.jpg', title: '最磕CP' },
+        ];
+      },
+
+      init() {
+        this.render();
+        this.startAuto();
+        this.initLightboxSwipe();
+      },
+
+      /** 渲染轮播轨道 */
+      render() {
+        const track = document.getElementById('photoCarouselTrack');
+        const images = this.images;
+
+        if (images.length === 0) {
+          track.innerHTML = `<div style="width:100%; aspect-ratio:4/5; display:flex; align-items:center; justify-content:center; background:var(--bg-secondary); border-radius:12px; color:var(--text-muted); font-size:0.85rem;">还没有照片 🖼️</div>`;
+          document.getElementById('photoCarouselDots').innerHTML = '';
+          return;
+        }
+
+        // 渲染幻灯片（统一 4:5 竖版比例，适配手机）
+        track.innerHTML = images.map((img, i) => `
+          <div class="carousel-slide photo-slide" style="cursor:pointer; aspect-ratio:4/5;" data-index="${i}">
+            <img src="${img.src}" alt="${img.title}"
+              style="width:100%; height:100%; object-fit:cover; border-radius:12px; background:var(--bg-secondary);"
+              onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27400%27 height=%27500%27%3E%3Crect fill=%27%23f5f0ff%27 width=%27400%27 height=%27500%27 rx=%2720%27/%3E%3Ctext x=%27200%27 y=%27250%27 text-anchor=%27middle%27 fill=%27%239c8b85%27 font-size=%2714%27%3E🖼️ 图片加载失败%3C/text%3E%3C/svg%3E'">
+          </div>
+        `).join('');
+
+        // 点击幻灯片打开全屏预览
+        track.querySelectorAll('.photo-slide').forEach(slide => {
+          slide.addEventListener('click', () => {
+            this.openLightbox(parseInt(slide.dataset.index));
+          });
+        });
+
+        // 渲染指示器
+        this.renderDots();
+
+        // 触摸滑动
+        let touchStartX = 0;
+        track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        track.addEventListener('touchend', e => {
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 50) {
+            if (diff > 0) this.next();
+            else this.prev();
+          }
+        });
+      },
+
+      /** 渲染底部圆点指示器 */
+      renderDots() {
+        const container = document.getElementById('photoCarouselDots');
+        const len = this.images.length;
+        container.innerHTML = Array.from({ length: len }, (_, i) =>
+          `<span data-index="${i}" style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${i === this.current ? 'var(--accent)' : 'var(--border-color)'}; transition:all 0.3s; cursor:pointer;"></span>`
+        ).join('');
+        container.querySelectorAll('span').forEach(dot => {
+          dot.addEventListener('click', () => this.goTo(parseInt(dot.dataset.index)));
+        });
+      },
+
+      /** 跳转到指定索引 */
+      goTo(index) {
+        const len = this.images.length;
+        if (len === 0) return;
+        this.current = ((index % len) + len) % len;
+        document.getElementById('photoCarouselTrack').style.transform = `translateX(-${this.current * 100}%)`;
+        // 更新指示器
+        const dots = document.getElementById('photoCarouselDots').querySelectorAll('span');
+        dots.forEach((d, i) => {
+          d.style.background = i === this.current ? 'var(--accent)' : 'var(--border-color)';
+        });
+        this.resetAuto();
+      },
+
+      next() { this.goTo(this.current + 1); },
+      prev() { this.goTo(this.current - 1); },
+
+      /** 自动轮播：10 秒翻页 */
+      startAuto() {
+        if (this.images.length <= 1) return;
+        this.timer = setInterval(() => this.next(), 10000);
+      },
+      resetAuto() {
+        clearInterval(this.timer);
+        this.startAuto();
+      },
+
+      // ========== 全屏预览（支持 GIF 动图 + 手势翻页） ==========
+
+      initLightboxSwipe() {
+        const lightbox = document.getElementById('lightbox');
+        let touchStartX = 0;
+        lightbox.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        lightbox.addEventListener('touchend', e => {
+          if (this.currentLightboxIndex < 0) return;
+          const diff = touchStartX - e.changedTouches[0].clientX;
+          if (Math.abs(diff) > 50) {
+            if (diff > 0) this.lightboxNext();
+            else this.lightboxPrev();
+          }
+        });
+      },
+
+      openLightbox(index) {
+        this.lightboxImages = this.images;
+        this.currentLightboxIndex = index;
+        this.showLightboxImage();
+        document.getElementById('lightbox').style.display = 'flex';
+      },
+
+      lightboxNext() {
+        if (this.lightboxImages.length === 0) return;
+        this.currentLightboxIndex = (this.currentLightboxIndex + 1) % this.lightboxImages.length;
+        this.showLightboxImage();
+      },
+
+      lightboxPrev() {
+        if (this.lightboxImages.length === 0) return;
+        this.currentLightboxIndex = (this.currentLightboxIndex - 1 + this.lightboxImages.length) % this.lightboxImages.length;
+        this.showLightboxImage();
+      },
+
+      showLightboxImage() {
+        const img = this.lightboxImages[this.currentLightboxIndex];
+        // 直接设置 src，GIF 动图会自动播放
+        document.getElementById('lightboxImg').src = img.src;
+        document.getElementById('lightboxImg').alt = img.title;
+      }
+    };
+    window.Gallery = Gallery;
+
+    // ===================== 视频播放器（全屏 + 静音 + 上/下一曲切换） =====================
+    const VideoPlayer = {
+      // 【替换自定义素材】修改此数组，替换为你的 MP4 视频链接
+      get playlist() {
+        return [
+          { title: '二进制可爱片段', src: 'zdf1.mp4' },
+          { title: 'JK小庄', src: 'zdf2.mp4' },
+          { title: 'CP甜段', src: 'zdf3.mp4' },
+          { title: '夏天小庄', src: 'zdf4.mp4' },
+          { title: '绝美小庄', src: 'zdf5.mp4' },
+          { title: 'COOL小庄', src: 'zdf6.mp4' },
+        ];
+      },
+
+      currentIndex: 0,
+
+      init() {
+        document.getElementById('fullscreenBtn').addEventListener('click', () => this.toggleFullscreen());
+        document.getElementById('muteBtn').addEventListener('click', () => this.toggleMute());
+        document.getElementById('prevVideoBtn').addEventListener('click', () => this.prev());
+        document.getElementById('nextVideoBtn').addEventListener('click', () => this.next());
+
+        // 全屏状态监听
+        const fullscreenEvents = ['fullscreenchange', 'webkitfullscreenchange'];
+        fullscreenEvents.forEach(evt => {
+          document.addEventListener(evt, () => {
+            const isFull = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            document.getElementById('fullscreenBtn').textContent = isFull ? '⛶ 退出全屏' : '⛶ 全屏';
+          });
+        });
+
+        // 视频播放结束自动跳下一曲
+        document.getElementById('mainVideo').addEventListener('ended', () => this.next());
+
+        // 加载第一个视频
+        this.loadTrack(0);
+      },
+
+      loadTrack(index) {
+        const playlist = this.playlist;
+        if (playlist.length === 0) return;
+        this.currentIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+        const track = playlist[this.currentIndex];
+        document.getElementById('currentVideoTitle').textContent = track.title;
+        document.getElementById('videoIndexLabel').textContent = `${this.currentIndex + 1} / ${playlist.length}`;
+
+        const video = document.getElementById('mainVideo');
+        const source = document.getElementById('videoSource');
+        if (track.src) {
+          source.src = track.src;
+          video.load();
+          // 加载后自动播放
+          setTimeout(() => { if (track.src) video.play().catch(() => {}); }, 200);
+        }
+      },
+
+      next() { this.loadTrack(this.currentIndex + 1); },
+      prev() { this.loadTrack(this.currentIndex - 1); },
+
+      toggleFullscreen() {
+        const video = document.getElementById('mainVideo');
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          (document.exitFullscreen || document.webkitExitFullscreen || (() => {})).call(document);
+        } else if (video.requestFullscreen) {
+          video.requestFullscreen();
+        } else if (video.webkitRequestFullscreen) {
+          video.webkitRequestFullscreen();
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        }
+      },
+
+      toggleMute() {
+        const video = document.getElementById('mainVideo');
+        video.muted = !video.muted;
+        document.getElementById('muteBtn').textContent = video.muted ? '🔇' : '🔊';
+      }
+    };
+
+    // ===================== 黑胶音频播放器 =====================
+    const AudioPlayer = {
+      // 【替换自定义素材】修改此数组，替换为你的 MP3 音频链接
+      get playlist() {
+        return [
+          { title: '湘江中路', artist: '小庄', src: 'xjzlzdf.mp3' },
+          { title: 'coldcoldman', artist: 'saint', src: 'coldcoldman.mp3' },
+           { title: 'cruelsummer', artist: 'taytay', src: 'cruelsummer.mp3' },
+            { title: '情歌', artist: '梁静茹', src: 'qingge.mp3' },
+              { title: '如果当时', artist: '许嵩', src: 'ruguodangshi.mp3' },
+             { title: 'whosays', artist: 'salena', src: 'whosays.mp3' },
+             { title: '夏天的风', artist: '温岚', src: 'xiatiandefeng.mp3' },
+        
+          // 添加更多歌曲：{ title: '歌名', artist: '歌手', src: 'https://example.com/song.mp3' }
+        ];
+      },
+
+      currentIndex: 0,
+      isPlaying: false,
+
+      init() {
+        const audio = document.getElementById('audioPlayer');
+        const playlist = this.playlist;
+
+        document.getElementById('playPauseBtn').addEventListener('click', () => this.togglePlay());
+        document.getElementById('prevSongBtn').addEventListener('click', () => this.prev());
+        document.getElementById('nextSongBtn').addEventListener('click', () => this.next());
+        document.getElementById('audioProgress').addEventListener('input', (e) => this.seek(e.target.value));
+
+        audio.addEventListener('timeupdate', () => this.updateProgress());
+        audio.addEventListener('loadedmetadata', () => this.updateDuration());
+        audio.addEventListener('ended', () => this.next());
+        audio.addEventListener('play', () => this.onPlay());
+        audio.addEventListener('pause', () => this.onPause());
+
+        // 初始加载
+        this.loadTrack(0);
+      },
+
+      loadTrack(index) {
+        const playlist = this.playlist;
+        if (playlist.length === 0) return;
+        this.currentIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+        const track = playlist[this.currentIndex];
+        document.getElementById('currentSongTitle').textContent = track.title;
+        document.getElementById('currentSongArtist').textContent = track.artist;
+
+        const audio = document.getElementById('audioPlayer');
+        audio.src = track.src;
+        audio.load();
+        this.isPlaying = false;
+        document.getElementById('playPauseBtn').textContent = '▶️';
+        document.getElementById('vinylDisc').classList.remove('spinning');
+        document.getElementById('audioProgress').value = 0;
+        document.getElementById('currentTime').textContent = '00:00';
+        document.getElementById('duration').textContent = '00:00';
+      },
+
+      togglePlay() {
+        const audio = document.getElementById('audioPlayer');
+        const playlist = this.playlist;
+        if (playlist.length === 0 || !playlist[this.currentIndex].src) {
+          toast('💡 请在代码中配置音频地址');
+          return;
+        }
+        if (audio.paused) {
+          audio.play().catch(() => toast('⚠️ 播放失败，请检查音频地址'));
+        } else {
+          audio.pause();
+        }
+      },
+
+      onPlay() {
+        this.isPlaying = true;
+        document.getElementById('playPauseBtn').textContent = '⏸️';
+        document.getElementById('vinylDisc').classList.add('spinning');
+      },
+
+      onPause() {
+        this.isPlaying = false;
+        document.getElementById('playPauseBtn').textContent = '▶️';
+        document.getElementById('vinylDisc').classList.remove('spinning');
+      },
+
+      prev() { this.loadTrack(this.currentIndex - 1); if (this.isPlaying) setTimeout(() => this.togglePlay(), 100); },
+      next() { this.loadTrack(this.currentIndex + 1); if (this.isPlaying) setTimeout(() => this.togglePlay(), 100); },
+
+      seek(value) {
+        const audio = document.getElementById('audioPlayer');
+        if (!audio.duration || isNaN(audio.duration)) return;
+        audio.currentTime = (value / 100) * audio.duration;
+      },
+
+      updateProgress() {
+        const audio = document.getElementById('audioPlayer');
+        if (!audio.duration || isNaN(audio.duration)) return;
+        const pct = (audio.currentTime / audio.duration) * 100;
+        document.getElementById('audioProgress').value = pct;
+        document.getElementById('currentTime').textContent = this.formatTime(audio.currentTime);
+      },
+
+      updateDuration() {
+        const audio = document.getElementById('audioPlayer');
+        document.getElementById('duration').textContent = this.formatTime(audio.duration);
+      },
+
+      formatTime(seconds) {
+        if (!seconds || isNaN(seconds)) return '00:00';
+        const m = Math.floor(seconds / 60);
+        const s = Math.floor(seconds % 60);
+        return `${pad(m)}:${pad(s)}`;
+      }
+    };
+
+    // ===================== 爱心彩蛋 + 每日语录 =====================
+    const EasterEgg = {
+      // 随机台词库
+      quotes: [
+        { text: 'JUNHAOHU,I WILL STAY WITH YOU FOREVER 💖', source: '— Sabrina语录' },
+        { text: '做最好的自己，而不是别人的影子 ✨', source: '— Sabrina语录' },
+        { text: '生活可能会让你跌倒，但要优雅地站起来 👑', source: '— Sabrina语录' },
+        { text: '用微笑面对每一天，因为你是独一无二的 🌟', source: '— Sabrina语录' },
+        { text: '梦想很重要，但追逐梦想的过程更美 💫', source: '— Sabrina语录' },
+        { text: '别让任何人定义你的价值，你本身就闪闪发光 🎀', source: '— Sabrina语录' },
+        { text: '保持善良，保持勇敢，保持真实 💗', source: '— Sabrina语录' },
+        { text: '人生如歌，每一个音符都值得被珍视 🎵', source: '— Sabrina语录' },
+        { text: '你值得这世上所有的美好 🌸', source: '— Sabrina语录' },
+        { text: '即使世界偶尔不温柔，也要温柔待己 💝', source: '— Sabrina语录' },
+        // 每日专属语录
+        { text: '今天的你，比昨天更靠近梦想一步 🌈', source: '— 今日专属' },
+        { text: '不管遇到什么，记得 Sabrina 和你在一起 💕', source: '— 今日专属' },
+        { text: '每一天都是新的开始，拥抱它吧 ☀️', source: '— 今日专属' },
+        { text: '记得对自己好一点，你值得被温柔以待 🌙', source: '— 今日专属' },
+        { text: '生活会奖励那些坚持热爱的人 🏆', source: '— 今日专属' },
+        { text: '别忘了微笑，它是你最美丽的装饰 😊', source: '— 今日专属' },
+        { text: '做自己的太阳，无需借谁的光 🔆', source: '— 今日专属' },
+      ],
+
+      init() {
+        document.getElementById('easterEggBtn').addEventListener('click', () => this.showRandom());
+        // 每日首次打开自动弹出
+        this.checkDailyQuote();
+      },
+
+      showRandom() {
+        const all = this.quotes;
+        const q = all[Math.floor(Math.random() * all.length)];
+        this.displayQuote(q);
+      },
+
+      /** 每日首次打开页面自动弹出当日专属语录 */
+      checkDailyQuote() {
+        const today = todayStr();
+        const lastDate = storage.get('sabrina_last_quote_date', '');
+        if (lastDate === today) return;
+
+        storage.set('sabrina_last_quote_date', today);
+        // 延迟弹出，让页面先加载
+        setTimeout(() => {
+          const dailyQuotes = this.quotes.filter(q => q.source === '— 今日专属');
+          const q = dailyQuotes[Math.floor(Math.random() * dailyQuotes.length)] || this.quotes[0];
+          this.displayQuote(q);
+        }, 1500);
+      },
+
+      displayQuote(q) {
+        document.getElementById('quoteText').textContent = q.text;
+        document.getElementById('quoteSource').textContent = q.source;
+        document.getElementById('quoteModal').style.display = 'flex';
+      }
+    };
+
+    // ===================== 滚动渐入动画 =====================
+    const RevealAnimations = {
+      init() {
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+          document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        } else {
+          // 降级：直接显示所有
+          document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+        }
+      }
+    };
+
+    // ===================== 启动应用 =====================
+    function bootstrap() {
+      ThemeManager.init();
+      ParticleSystem.init();
+      DateTimeDisplay.init();
+      LoveTimer.init();
+      TodoManager.init();
+      CountdownManager.init();
+      MemoManager.init();
+      FinanceManager.init();
+      Carousel.init();
+      CharacterCards.init();
+      Gallery.init();
+      VideoPlayer.init();
+      AudioPlayer.init();
+      EasterEgg.init();
+      RevealAnimations.init();
+
+      // 页面打开时汇总过期待办
+      setTimeout(() => TodoManager.showOverdueSummary(), 800);
+
+      // 点击模态框外部关闭
+      document.getElementById('dateModal').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+      });
+      document.getElementById('quoteModal').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+      });
+      document.getElementById('lightbox').addEventListener('click', function(e) {
+        if (e.target === this) this.style.display = 'none';
+      });
+
+      console.log('💖 Sabrina陪伴记事馆 已就绪');
+      console.log('📅 日期时间实时更新中');
+      console.log('✅ 待办轮询每30秒检查');
+      console.log('🎵 音频支持后台持续播放');
+      console.log('🎬 视频支持全屏+静音');
+      console.log('💝 每日首次打开弹出专属语录');
+      console.log('🌙 支持日间/暗夜一键切换');
+      console.log('💾 所有数据存储在 LocalStorage');
+    }
+
+    // DOM 加载完成后启动
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrap);
+    } else {
+      bootstrap();
+    }
+  })();
+  </script>
+</body>
+</html>
